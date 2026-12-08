@@ -2,7 +2,7 @@
 
 **A portable, browser-executed multi-agent vendor discovery and instant quote network built on the Open Agentic Web MVP Specification (Profile 0.3).**
 
-- **Live Demo:** https://vercel.app
+- **Live Demo:** https://lagos-agentic-hub.vercel.app/
 - **Author:** Wilson Apostle Atagana (Lagos, Nigeria)
 - **Specification:** Worldwide Agentic Web MVP Profile 0.3 (Cognizant AI Lab)
 
@@ -40,7 +40,7 @@ lagos-agentic-hub/
 
 ## Quick Test Guide
 
-1. Visit **https://vercel.app**.
+1. Visit **https://lagos-agentic-hub.vercel.app/**.
 2. Verify that the runtime console logs: `[Runtime] Loaded & validated manifest "Lagos Agentic Market Hub" -> front_man: market_coordinator`.
 3. Ask a question such as `"Find a solar inverter in Yaba"` or `"Need a dispatch rider in Lekki"` to inspect the multi-agent execution trace.
 4. *(Optional)* Enter an OpenAI-compatible API key in Section 2 to run live LLM inference directly from your browser.
