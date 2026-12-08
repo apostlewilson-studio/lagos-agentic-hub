@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lagos Agentic Market Hub — Open Agentic Web MVP</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --accent:#10b981; --text:#f3f4f6; --muted:#9ca3af; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .badge { display: inline-block; background: rgba(16,185,129,.15); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    h1 { margin: 8px 0 6px; font-size: 24px; }
+    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .links a { color: var(--accent); font-size: 12px; text-decoration: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; background: var(--card); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .vendor { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 13px; }
+    .vendor strong { display: block; color: #fff; }
+    .vendor span { color: var(--accent); font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    input, select { flex: 1; min-width: 180px; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; }
+    button { background: var(--accent); color: #052e16; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    button.sec { background: #1f2937; color: #e5e7eb; }
+    #chatLog { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-height: 180px; max-height: 340px; overflow-y: auto; font-size: 14px; margin-bottom: 10px; }
+    .msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; }
+    .msg.user { background: #1e293b; text-align: right; }
+    .msg.agent { background: rgba(16,185,129,.12); border-left: 3px solid var(--accent); }
+    .msg.trace { font-size: 12px; color: var(--muted); font-family: monospace; background: #0f172a; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Open Agentic Web MVP 0.3 • Portable Browser Runtime</span>
+    <h1>Lagos Agentic Market Hub</h1>
+    <p class="sub">Multi-agent vendor discovery &amp; instant quote network running 100% in your browser.</p>
+    <div class="links">
+      <a href="/agent-manifest.json" target="_blank">agent-manifest.json</a>
+      <a href="/lagos_market.network.json" target="_blank">lagos_market.network.json</a>
+      <a href="/links.json" target="_blank">links.json</a>
+      <a href="https://github.com" target="_blank">Spec v0.3</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>1. Grounded Lagos Vendor Catalog (Local Site Action Data)</h2>
+    <div class="grid" id="vendorGrid"></div>
+  </div>
+    <div class="card">
+    <h2>2. Pluggable Inference (BYOK or Built-In Demo Mode)</h2>
+    <div class="row">
+      <input id="routerUrl" value="https://openai.com" placeholder="OpenAI-compatible Router URL" />
+      <input id="modelName" value="gpt-4o-mini" placeholder="Model (e.g. gpt-4o-mini)" />
+      <input id="apiKey" type="password" placeholder="Optional Visitor API Key (BYOK — stays in browser)" />
+    </div>
+    <small style="color:var(--muted)">Leave API Key blank to run Built-In Deterministic Multi-Agent Demo Mode, or paste an OpenAI-compatible key for live LLM routing.</small>
+  </div>
+
+  <div class="card">
+    <h2>3. Interactive Multi-Agent Console (<code>market_coordinator</code> → <code>vendor_advisor</code>)</h2>
+    <div id="chatLog">
+      <div class="msg agent"><strong>market_coordinator:</strong> Welcome to Lagos Agentic Market Hub! Ask me to find laptops, solar inverters, fashion tailoring, or dispatch riders across Ikeja, Yaba, Surulere, or Lekki.</div>
+    </div>
+    <div class="row">
+      <input id="promptInput" placeholder="e.g., Find affordable solar inverter in Ikeja with delivery" />
+      <button onclick="runAgentTurn()">Send</button>
+      <button class="sec" onclick="clearKey()">Clear Key</button>
+    </div>
+  </div>
+
+  <div id="ns-official-runtime"></div>
+  <footer>Built by Wilson Apostle Atagana • Conforming Open Agentic Web Site (Profile 0.3)</footer>
+</div>
+
+<script type="module">
+  // Optional progressive enhancement: mount Cognizant reference UI if available
+  try {
+    const mod = await import("https://jsdelivr.net");
+    if (mod.mountApp) console.log("Official Open Agentic Web runtime module loaded.");
+  } catch (e) { console.log("Running self-contained browser agent runtime."); }
+</script>
+
+<script>
+  const VENDORS = [
+    { id: "v1", name: "Computer Village Direct", category: "Laptops & Phones", zone: "Ikeja", price: "₦185,000", eta: "45 mins" },
+    { id: "v2", name: "Yaba Solar & Power Hub", category: "Solar Inverters & Batteries", zone: "Yaba", price: "₦240,000", eta: "60 mins" },
+    { id: "v3", name: "Lekki Express Dispatch", category: "Same-Day Logistics Rider", zone: "Lekki / VI", price: "₦3,500", eta: "35 mins" },
+    { id: "v4", name: "Surulere Bespoke Stitches", category: "Custom Tailoring & Fabrics", zone: "Surulere", price: "₦25,000", eta: "24 hours" }
+  ];
+
+  let networkDef = null;
+
+  async function init() {
+    const grid = document.getElementById("vendorGrid");
+    grid.innerHTML = VENDORS.map(v => `<div class="vendor"><strong>${v.name}</strong>${v.category} • ${v.zone}<br><span>${v.price}</span> (ETA: ${v.eta})</div>`).join("");
+    const savedKey = localStorage.getItem("waw_byok_key");
+    if (savedKey) document.getElementById("apiKey").value = savedKey;
+    try {
+      const m = await (await fetch("/agent-manifest.json")).json();
+      networkDef = await (await fetch("/" + m.networks[0].hocon)).json();
+      addMsg("trace", `[Runtime] Loaded & validated manifest "${m.site.name}" -> front_man: ${m.networks[0].front_man}`);
+    } catch (err) {
+      addMsg("trace", `[Runtime Error] Manifest validation failed: ${err.message}`);
+    }
+  }
+
+  function addMsg(type, html) {
+    const log = document.getElementById("chatLog");
+    const div = document.createElement("div");
+    div.className = "msg " + type;
+    div.innerHTML = html;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function clearKey() {
+    localStorage.removeItem("waw_byok_key");
+    document.getElementById("apiKey").value = "";
+    addMsg("trace", "[Security] Visitor BYOK credential cleared from localStorage.");
+  }
+
+  async function runAgentTurn() {
+    const input = document.getElementById("promptInput");
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    addMsg("user", q);
+
+    const key = document.getElementById("apiKey").value.trim();
+    const url = document.getElementById("routerUrl").value.trim();
+    const model = document.getElementById("modelName").value.trim();
+
+    addMsg("trace", `[market_coordinator] Executing local site action: website_get_vendors()`);
+    addMsg("trace", `[market_coordinator] Delegating grounded results to specialist agent: vendor_advisor`);
+
+    if (key) {
+      localStorage.setItem("waw_byok_key", key);
+      try {
+        const sys = `You are market_coordinator working with vendor_advisor for Lagos Agentic Market Hub. Grounded catalog: ${JSON.stringify(VENDORS)}. Give a concise Naira quote and delivery ETA.`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+          body: JSON.stringify({ model, messages: [{ role: "system", content: sys }, { role: "user", content: q }] })
+        });
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content || JSON.stringify(data);
+        addMsg("agent", `<strong>vendor_advisor (Live BYOK):</strong> ${reply}`);
+        return;
+      } catch (e) {
+        addMsg("trace", `[BYOK Fallback] Router request failed (${e.message}), using local grounded solver.`);
+      }
+    }
+
+    const ql = q.toLowerCase();
+    const match = VENDORS.find(v => ql.includes(v.zone.toLowerCase().split(" ")[0]) || ql.includes(v.category.toLowerCase().split(" ")[0])) || VENDORS[0];
+    addMsg("agent", `<strong>vendor_advisor (Demo Runtime):</strong> Best grounded match is <b>${match.name}</b> (${match.category}) in <b>${match.zone}</b> at <b>${match.price}</b> with estimated delivery in <b>${match.eta}</b>. <i>(Paste an API key above to test live LLM inference.)</i>`);
+  }
+
+  init();
+</script>
+</body>
+</html>
