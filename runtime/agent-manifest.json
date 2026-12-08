@@ -1,0 +1,19 @@
+{
+  "version": "0.3",
+  "site": {
+    "name": "Lagos Agentic Market Hub",
+    "description": "Portable multi-agent directory and instant quote network for Lagos local businesses and services.",
+    "publisher": "Wilson Apostle Atagana"
+  },
+  "networks": [
+    {
+      "name": "lagos_market",
+      "description": "Coordinates vendor discovery, delivery zone checks, and service quotes across Lagos.",
+      "front_man": "market_coordinator",
+      "hocon": "lagos_market.network.json"
+    }
+  ],
+  "peer_policy": {
+    "allow_origins": ["*"]
+  }
+}
