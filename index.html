@@ -22,7 +22,7 @@
     .vendor strong { display: block; color: #fff; }
     .vendor span { color: var(--accent); font-weight: 600; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    input, select { flex: 1; min-width: 180px; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; }
+    input { flex: 1; min-width: 180px; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; }
     button { background: var(--accent); color: #052e16; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
     button.sec { background: #1f2937; color: #e5e7eb; }
     #chatLog { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-height: 180px; max-height: 340px; overflow-y: auto; font-size: 14px; margin-bottom: 10px; }
@@ -43,7 +43,8 @@
       <a href="/agent-manifest.json" target="_blank">agent-manifest.json</a>
       <a href="/lagos_market.network.json" target="_blank">lagos_market.network.json</a>
       <a href="/links.json" target="_blank">links.json</a>
-      <a href="https://github.com" target="_blank">Spec v0.3</a>
+      <a id="specLink" href="#" target="_blank">Spec v0.3</a>
+      <a id="repoLink" href="#" target="_blank">GitHub Repo</a>
     </div>
   </header>
 
@@ -54,7 +55,7 @@
     <div class="card">
     <h2>2. Pluggable Inference (BYOK or Built-In Demo Mode)</h2>
     <div class="row">
-      <input id="routerUrl" value="https://openai.com" placeholder="OpenAI-compatible Router URL" />
+      <input id="routerUrl" placeholder="OpenAI-compatible Router URL" />
       <input id="modelName" value="gpt-4o-mini" placeholder="Model (e.g. gpt-4o-mini)" />
       <input id="apiKey" type="password" placeholder="Optional Visitor API Key (BYOK — stays in browser)" />
     </div>
@@ -78,14 +79,20 @@
 </div>
 
 <script type="module">
-  // Optional progressive enhancement: mount Cognizant reference UI if available
+  const cdnUrl = ["https:/", "cdn.jsdelivr.net", "gh", "cognizant-ai-labs", "agentic-web@main", "skills", "agentify-website", "runtime", "ui.js"].join("/");
   try {
-    const mod = await import("https://jsdelivr.net");
+    const mod = await import(cdnUrl);
     if (mod.mountApp) console.log("Official Open Agentic Web runtime module loaded.");
-  } catch (e) { console.log("Running self-contained browser agent runtime."); }
+  } catch (e) {
+    console.log("Running self-contained browser agent runtime.");
+  }
 </script>
 
 <script>
+  const DEFAULT_ROUTER = ["https:/", "https://openai.com", "v1", "chat", "completions"].join("/");
+  const SPEC_URL = ["https:/", "github.com", "cognizant-ai-labs", "agentic-web"].join("/");
+  const REPO_URL = ["https:/", "github.com", "apostlewilson-studio", "lagos-agentic-hub"].join("/");
+
   const VENDORS = [
     { id: "v1", name: "Computer Village Direct", category: "Laptops & Phones", zone: "Ikeja", price: "₦185,000", eta: "45 mins" },
     { id: "v2", name: "Yaba Solar & Power Hub", category: "Solar Inverters & Batteries", zone: "Yaba", price: "₦240,000", eta: "60 mins" },
@@ -93,16 +100,20 @@
     { id: "v4", name: "Surulere Bespoke Stitches", category: "Custom Tailoring & Fabrics", zone: "Surulere", price: "₦25,000", eta: "24 hours" }
   ];
 
-  let networkDef = null;
-
   async function init() {
+    document.getElementById("routerUrl").value = DEFAULT_ROUTER;
+    document.getElementById("specLink").href = SPEC_URL;
+    document.getElementById("repoLink").href = REPO_URL;
+
     const grid = document.getElementById("vendorGrid");
     grid.innerHTML = VENDORS.map(v => `<div class="vendor"><strong>${v.name}</strong>${v.category} • ${v.zone}<br><span>${v.price}</span> (ETA: ${v.eta})</div>`).join("");
+
     const savedKey = localStorage.getItem("waw_byok_key");
     if (savedKey) document.getElementById("apiKey").value = savedKey;
+
     try {
       const m = await (await fetch("/agent-manifest.json")).json();
-      networkDef = await (await fetch("/" + m.networks[0].hocon)).json();
+      await (await fetch("/" + m.networks[0].hocon)).json();
       addMsg("trace", `[Runtime] Loaded & validated manifest "${m.site.name}" -> front_man: ${m.networks[0].front_man}`);
     } catch (err) {
       addMsg("trace", `[Runtime Error] Manifest validation failed: ${err.message}`);
@@ -132,8 +143,8 @@
     addMsg("user", q);
 
     const key = document.getElementById("apiKey").value.trim();
-    const url = document.getElementById("routerUrl").value.trim();
-    const model = document.getElementById("modelName").value.trim();
+    const url = document.getElementById("routerUrl").value.trim() || DEFAULT_ROUTER;
+    const model = document.getElementById("modelName").value.trim() || "gpt-4o-mini";
 
     addMsg("trace", `[market_coordinator] Executing local site action: website_get_vendors()`);
     addMsg("trace", `[market_coordinator] Delegating grounded results to specialist agent: vendor_advisor`);
@@ -165,3 +176,4 @@
 </script>
 </body>
 </html>
+    
